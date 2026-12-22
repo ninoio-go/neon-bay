@@ -147,10 +147,12 @@ function start(k){
 function menu(){
  keys.clear();if(gain)gain.gain.value=0
  $('balance').textContent='$'+db.money
- $('jobs').innerHTML=job?'<button id="cancel">放弃当前委托</button>':titles.map((s,i)=>'<button><b>'+(i+1)+'　'+s+'　$'+pay[i]+'</b>　'+desc[i]+'</button>').join('')
+ $('jobs').innerHTML=job?'<button id="cancel">'+titles[job.k]+' · 放弃当前委托</button>':titles.map((s,i)=>
+  `<button style="--tone:${['#56ffdf','#ffda76','#ff83ad','#bba6ff'][i]}"><b>$${pay[i].toLocaleString()}</b><kbd>${i+1}</kbd> ${s}<small>${desc[i]}</small></button>`).join('')
  Array.from($('jobs').children).forEach((b,i)=>b.onclick=()=>{if(job){job=null;menu()}else start(i)})
  let cost=(db.level+1)*750
- $('shop').innerHTML='<button id="tune">车队动力 Lv.'+db.level+(db.level===5?' 已满级':'　升级 $'+cost)+'</button><button id="fix">维修 $150</button><br>完成 '+db.wins+' 单　芯片 '+db.chips.length+'/24　极速 '+db.best+' km/h'+(canSave?'':'　无法存档')
+ $('shop').innerHTML='<button id="tune">车队动力 Lv.'+db.level+(db.level===5?' 已满级':'　升级 $'+cost)+'</button><button id="fix">维修 $150</button>'
+ $('records').textContent='完成 '+db.wins+' 单　芯片 '+db.chips.length+'/24　极速 '+db.best+' km/h'+(canSave?'':'　无法存档')
  $('tune').disabled=db.level===5||db.money<cost
  $('tune').onclick=()=>{db.level++;db.money-=cost;save();menu()}
  $('fix').disabled=hp>=100||db.money<150
@@ -282,26 +284,35 @@ function mission(dt){
  else if(j.k===0)note('乘客上车 · 平稳驾驶保留小费')
 }
 const m=$('radar').getContext('2d')
+m.scale(2,2)
 function hud(){
  let q=job?.path[job.n],a=player.a
  marker.visible=!!q
  if(q)marker.position.set(q.x,.3,q.z)
- m.fillStyle='#17192cf5';m.fillRect(0,0,188,188);m.save();m.translate(94,94);m.rotate(-a)
+ m.fillStyle='#191934';m.fillRect(0,0,188,188);m.save();m.translate(94,94);m.rotate(-a)
  m.scale(.7,.7);m.translate(-player.x,-player.z)
- m.fillStyle='#406781';m.fillRect(-500,-500,250,1000)
- m.fillStyle='#656782'
- for(let i=-240;i<=240;i+=60){m.fillRect(i-8,-248,16,496);m.fillRect(-248,i-8,496,16)}
+ m.fillStyle='#1b647b';m.fillRect(-500,-500,250,1000)
+ m.fillStyle='#686381'
+ for(let i=-240;i<=240;i+=60){m.fillRect(i-7,-248,14,496);m.fillRect(-248,i-7,496,14)}
+ m.fillStyle='#b69676';m.fillRect(-250,-248,5,496)
+ m.fillStyle='#36575b';for(const p of parks)m.fillRect(p.x-21,p.z-21,42,42)
+ m.strokeStyle='#faf2ff47';m.lineWidth=1;m.beginPath()
+ for(let i=-240;i<=240;i+=60){m.moveTo(i,-248);m.lineTo(i,248);m.moveTo(-248,i);m.lineTo(248,i)}m.stroke()
+ $('north').style.left=50-44*sin(a)+'%';$('north').style.top=50-44*cos(a)+'%'
  function dot(p,color,size){m.fillStyle=color;m.beginPath();m.arc(p.x,p.z,size,0,2*PI);m.fill()}
  chips.filter(p=>p.o.visible).forEach(p=>dot(p,'#ff559d',4))
  cops.forEach(p=>dot(p,'#ff362b',6))
  if(q){let k=Math.min(1,119/dist(player,q));dot({x:player.x+(q.x-player.x)*k,z:player.z+(q.z-player.z)*k},'#ffdc45',8)}
- m.restore();m.fillStyle='#58ffe4';m.beginPath();m.moveTo(94,81);m.lineTo(86,102);m.lineTo(102,102);m.fill()
- $('cash').textContent='$ '+db.money.toLocaleString()
+ m.restore();m.fillStyle='#58ffe4';m.beginPath();m.moveTo(94,81);m.lineTo(85,103);m.lineTo(94,99);m.lineTo(103,103);m.closePath();m.strokeStyle='#15152b';m.lineWidth=3;m.stroke();m.fill()
+ $('cash').textContent=db.money.toLocaleString()
  $('stars').textContent=heat?'★'.repeat(heat)+'☆'.repeat(3-heat):''
  $('rank').textContent=heat?(caught?'即将被捕 '+Math.ceil(4-caught)+'s':escape?'脱身倒计时 '+Math.ceil(7-escape)+'s':'拉开 53 米并保持 7 秒'):'芯片 '+db.chips.length+' / 24'
  $('model').textContent=ride?(ride.type?'巡游 GT':'疾风 R')+'　Lv.'+db.level:'步行'
- $('v').innerHTML=round(abs(v)*3.6)+'<small> KM/H</small>'
- $('bars').innerHTML=ride?'车况 <progress max="100" value="'+hp+'"></progress><br>氮气 <progress max="100" value="'+nitro+'"></progress>':''
+ const speed=round(abs(v)*3.6)
+ $('v').textContent=speed
+ $('arc').style.strokeDasharray=Math.min(69.44,1+speed/260*68.44)+' 100'
+ const meter=(label,value,color)=>`<div class="meter">${label}<i style="--value:${clamp(value,0,100)}%;--color:${color}"></i></div>`
+ $('bars').innerHTML=ride?meter('车况',hp,hp<30?'#ff5061':'#ff92b6')+meter('氮气',nitro,'#56ffdf'):''
  $('task').innerHTML=job?'<b>'+titles[job.k]+'　'+(job.n+1)+' / '+job.path.length+'</b>　'+Math.ceil(job.t)+' 秒<br>'+(!ride?'先找辆车':job.k===0?job.n?'停车送客 · 小费 $'+job.bonus:'停车接客':job.k===2?job.n?heat?'逃脱通缉':'前往交货':'前往取货':'通过检查点'):'<b>自由漫游</b>　按 Tab 接任务'
  $('tip').innerHTML=q?'<span style="color:#ffe053"><b style="display:inline-block;color:inherit;transform:rotate('+(Math.atan2(q.x-player.x,player.z-q.z)-a)+'rad)">⬆</b>　'+round(dist(player,q))+' m</span>':''
  if(time>until)$('msg').textContent=''
@@ -324,5 +335,5 @@ function frame(ms){
  if(time>=refresh){hud();refresh=time+.08}
  renderStreet(player,time);renderer.render(scene,cam)
 }
-note('欢迎来到落日湾　·　W 开车出发，Tab 打开手机')
+note('欢迎来到落日湾　·　按 W 出发')
 requestAnimationFrame(frame)
