@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>落日湾 · Sunset Run</title>
+<style>
+body{margin:0;background:#201631;color:white;overflow:hidden;font:15px system-ui;user-select:none}canvas{display:block}section{position:absolute;pointer-events:none;text-shadow:0 2px 5px #1f153b}#top{left:3%;top:4%}strong{font:italic 900 31px Arial;letter-spacing:-1px}b{color:#64ffe1}i{color:#ff6596}#stats{right:3%;top:4%;text-align:right;font:bold 22px monospace}#hud{left:3%;bottom:5%}#hud canvas{border-radius:50%;border:3px solid #fff9;box-shadow:0 5px 20px #130d3766}#speed{right:3%;bottom:5%;text-align:right}#v{font:italic 900 60px Arial}#info{bottom:4%;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}span,.card{display:inline-block;background:#13162be8;padding:10px 16px;border-radius:9px;margin-top:8px}#msg{top:18%;left:50%;transform:translateX(-50%);color:#ffe783}#msg:empty{display:none}progress{accent-color:#39ffda;width:140px;height:10px}dialog{width:min(540px,80vw);background:#14152af7;color:white;border:1px solid #ffffff55;border-radius:20px;padding:26px;line-height:1.7}dialog::backdrop{background:#160c2a77}button{background:#292c48;color:white;border:none;border-radius:9px;padding:12px;cursor:pointer;font:inherit;margin:3px}button:hover{background:#48dcca;color:#10142c}small{font-size:13px;color:#fff}#jobs button{display:block;width:100%;text-align:left}#jobs button:disabled{opacity:.55;cursor:default}@media(max-width:900px){#hud canvas{width:132px}#info{font-size:12px;bottom:1%}#speed,#hud{bottom:10%}}
+</style>
+<section id="top"><strong>SUNSET <i>RUN</i></strong><br><div id="task" class="card"></div></section>
+<section id="stats"><b id="cash"></b><br><div id="stars"></div><small id="rank"></small></section>
+<section id="hud"><canvas id="radar" width="188" height="188"></canvas></section>
+<section id="speed"><div id="model"></div><div id="v"></div><div id="bars"></div></section>
+<section id="info"><div id="tip"></div><span><b>Tab</b> 手机 / 改装　 <b>F</b> 上下车　 <b>Shift</b> 氮气　 <b>空格</b> 手刹</span></section>
+<section id="msg" class="card"></section>
+<dialog id="phone"><strong>落日湾 <i> / </i> <b id="balance"></b></strong><div id="jobs"></div><div id="shop"></div>
+<p>W 加速，S 刹车或倒车，A / D 转向。步行时按 Shift 奔跑。按 R 返回附近道路，C 切换视角，鼠标拖动环视。按 F 可夺取过路车辆，会引来警察。</p>
+<p>雷达上方是前进方向。黄色为任务，红色为警车，粉色为收藏芯片。拉开距离消星，被围停或撞毁会损失奖金并中断任务。进度自动保存在本机。</p>
+<button id="back">Tab · 回到街头</button><button id="sound">开启引擎声</button></dialog>
+<script src="three.min.js"></script><script src="detail.js"></script><script src="game.js"></script></html>
